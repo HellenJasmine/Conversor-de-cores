@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversor de Cores com Sliders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2rem);
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --radius-sm: 0.5rem;
+      --radius-md: 0.85rem;
+      --radius-lg: 1.1rem;
+      --radius-xl: 1.4rem;
+      --color-bg: #f7f6f2;
+      --color-surface: #ffffff;
+      --color-surface-2: #f3f0ea;
+      --color-border: rgba(40, 37, 29, 0.12);
+      --color-text: #28251d;
+      --color-text-muted: #6f6b63;
+      --color-primary: #01696f;
+      --color-primary-hover: #0c4e54;
+      --color-primary-soft: rgba(1, 105, 111, 0.12);
+      --shadow-sm: 0 1px 3px rgba(30, 24, 15, 0.06);
+      --shadow-md: 0 16px 38px rgba(30, 24, 15, 0.12);
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #171614;
+      --color-surface: #1d1c1a;
+      --color-surface-2: #252320;
+      --color-border: rgba(255, 255, 255, 0.1);
+      --color-text: #e8e2d9;
+      --color-text-muted: #a19a92;
+      --color-primary: #5aa5b0;
+      --color-primary-hover: #79bec8;
+      --color-primary-soft: rgba(90, 165, 176, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.24);
+      --shadow-md: 0 16px 38px rgba(0,0,0,0.32);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      color: var(--color-text);
+      background: linear-gradient(180deg, var(--color-bg), var(--color-surface-2));
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+
+    .app-shell { width: min(1220px, calc(100% - 2rem)); margin: 0 auto; padding: var(--space-6) 0 var(--space-8); }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+      margin-bottom: var(--space-6); padding: var(--space-4) var(--space-5);
+      background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+      border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: var(--space-3); }
+    .logo {
+      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+      color: var(--color-primary); background: linear-gradient(135deg, var(--color-primary-soft), transparent);
+      border: 1px solid var(--color-border); flex-shrink: 0;
+    }
+    .brand h1 { font-size: var(--text-xl); line-height: 1.1; }
+    .brand p { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+    .toolbar { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+    .toolbar button {
+      min-height: 44px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--color-border);
+      background: var(--color-surface); color: var(--color-text); transition: 180ms ease;
+    }
+    .toolbar button:hover { background: var(--color-surface-2); }
+    .toolbar .primary-btn { background: var(--color-primary); color: #fff; border-color: transparent; }
+    .toolbar .primary-btn:hover { background: var(--color-primary-hover); }
+
+    .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--space-6); }
+    .panel {
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+    }
+    .panel-header { padding: var(--space-5) var(--space-5) var(--space-3); }
+    .panel-header h2 { font-size: var(--text-lg); line-height: 1.2; margin-bottom: var(--space-1); }
+    .panel-header p { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .panel-body { padding: 0 var(--space-5) var(--space-5); }
+
+    .systems { display: grid; gap: var(--space-4); }
+    .system-card {
+      border: 1px solid var(--color-border); background: var(--color-surface-2);
+      border-radius: var(--radius-lg); padding: var(--space-4);
+    }
+    .system-card h3 { font-size: var(--text-base); margin-bottom: var(--space-3); }
+
+    .slider-stack { display: grid; gap: var(--space-3); }
+    .slider-row {
+      display: grid; grid-template-columns: 42px 1fr 72px; gap: var(--space-3); align-items: center;
+    }
+    .slider-row label {
+      font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--color-text-muted);
+    }
+    .value-box {
+      min-height: 44px; display: grid; place-items: center; padding: 0 var(--space-2);
+      border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);
+      font-size: var(--text-sm); font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 999px;
+      background: linear-gradient(to right, var(--track-fill, var(--color-primary)) 0%, var(--track-fill, var(--color-primary)) var(--percent, 0%), rgba(120,120,120,0.18) var(--percent, 0%), rgba(120,120,120,0.18) 100%);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 12px; border-radius: 999px; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+      background: #fff; border: 3px solid var(--track-fill, var(--color-primary)); margin-top: -5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18); cursor: ew-resize;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 12px; border-radius: 999px; background: rgba(120,120,120,0.18);
+    }
+    input[type="range"]::-moz-range-progress {
+      height: 12px; border-radius: 999px; background: var(--track-fill, var(--color-primary));
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--track-fill, var(--color-primary));
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18); cursor: ew-resize;
+    }
+
+    .preview-card { padding: var(--space-5); display: grid; gap: var(--space-5); height: 100%; }
+    .swatch {
+      min-height: 320px; border-radius: var(--radius-xl); border: 1px solid var(--color-border); position: relative; overflow: hidden;
+      background: rgb(52, 152, 219);
+    }
+    .swatch::after {
+      content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(0,0,0,0.08)); pointer-events: none;
+    }
+    .swatch-info {
+      position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 1;
+      display: flex; justify-content: space-between; gap: var(--space-3); align-items: end;
+    }
+    .swatch-chip {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0.45rem 0.8rem; border-radius: 999px;
+      background: rgba(255,255,255,0.8); color: #111; font-size: var(--text-sm); font-weight: 700; backdrop-filter: blur(8px);
+    }
+
+    .readout-list { display: grid; gap: var(--space-3); }
+    .readout-item {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+      border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); background: var(--color-surface-2);
+    }
+    .readout-item span { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+    .readout-item strong { font-size: var(--text-sm); text-align: right; }
+    .status { font-size: var(--text-sm); color: var(--color-text-muted); min-height: 1.5em; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .swatch { min-height: 240px; }
+    }
+    @media (max-width: 700px) {
+      .topbar { flex-direction: column; align-items: stretch; }
+      .slider-row { grid-template-columns: 38px 1fr 64px; }
+      .swatch-info { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .app-shell { width: min(100% - 1rem, 1220px); padding-top: var(--space-4); }
+      .panel-header, .panel-body, .preview-card { padding-left: var(--space-4); padding-right: var(--space-4); }
+      .toolbar { display: grid; }
+      .toolbar button { width: 100%; }
+      .slider-row { grid-template-columns: 34px 1fr 58px; gap: var(--space-2); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 3.5V20.5M3.5 12H20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Conversor de Cores</h1>
+          
+      </div>
+      <div class="toolbar">
+        <button type="button" id="themeToggle">🌙 Tema escuro</button>
+       
+      </div>
+    </header>
+
+    <section class="layout">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Controles deslizantes</h2>
+          <p>Você pode alterar qualquer sistema de cor arrastando os sliders.</p>
+        </div>
+        <div class="panel-body">
+          <div class="systems">
+            <section class="system-card">
+              <h3>RGB</h3>
+              <div class="slider-stack">
+                <div class="slider-row"><label for="r">R</label><input id="r" data-group="rgb" data-channel="r" type="range" min="0" max="255" value="52"><div class="value-box" id="rValue">52</div></div>
+                <div class="slider-row"><label for="g">G</label><input id="g" data-group="rgb" data-channel="g" type="range" min="0" max="255" value="152"><div class="value-box" id="gValue">152</div></div>
+                <div class="slider-row"><label for="b">B</label><input id="b" data-group="rgb" data-channel="b" type="range" min="0" max="255" value="219"><div class="value-box" id="bValue">219</div></div>
+              </div>
+            </section>
+
+            <section class="system-card">
+              <h3>CMYK</h3>
+              <div class="slider-stack">
+                <div class="slider-row"><label for="c">C</label><input id="c" data-group="cmyk" data-channel="c" type="range" min="0" max="100" value="76"><div class="value-box" id="cValue">76</div></div>
+                <div class="slider-row"><label for="m">M</label><input id="m" data-group="cmyk" data-channel="m" type="range" min="0" max="100" value="31"><div class="value-box" id="mValue">31</div></div>
+                <div class="slider-row"><label for="y">Y</label><input id="y" data-group="cmyk" data-channel="y" type="range" min="0" max="100" value="0"><div class="value-box" id="yValue">0</div></div>
+                <div class="slider-row"><label for="k">K</label><input id="k" data-group="cmyk" data-channel="k" type="range" min="0" max="100" value="14"><div class="value-box" id="kValue">14</div></div>
+              </div>
+            </section>
+
+            <section class="system-card">
+              <h3>HSL</h3>
+              <div class="slider-stack">
+                <div class="slider-row"><label for="hslH">H</label><input id="hslH" data-group="hsl" data-channel="h" type="range" min="0" max="360" value="204"><div class="value-box" id="hslHValue">204</div></div>
+                <div class="slider-row"><label for="hslS">S</label><input id="hslS" data-group="hsl" data-channel="s" type="range" min="0" max="100" value="70"><div class="value-box" id="hslSValue">70</div></div>
+                <div class="slider-row"><label for="hslL">L</label><input id="hslL" data-group="hsl" data-channel="l" type="range" min="0" max="100" value="53"><div class="value-box" id="hslLValue">53</div></div>
+              </div>
+            </section>
+
+            <section class="system-card">
+              <h3>HSV</h3>
+              <div class="slider-stack">
+                <div class="slider-row"><label for="hsvH">H</label><input id="hsvH" data-group="hsv" data-channel="h" type="range" min="0" max="360" value="204"><div class="value-box" id="hsvHValue">204</div></div>
+                <div class="slider-row"><label for="hsvS">S</label><input id="hsvS" data-group="hsv" data-channel="s" type="range" min="0" max="100" value="76"><div class="value-box" id="hsvSValue">76</div></div>
+                <div class="slider-row"><label for="hsvV">V</label><input id="hsvV" data-group="hsv" data-channel="v" type="range" min="0" max="100" value="86"><div class="value-box" id="hsvVValue">86</div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="preview-card">
+          <div>
+            <h2 style="font-size: var(--text-lg); margin-bottom: 0.25rem;">Visualização em tempo real</h2>
+            <p style="font-size: var(--text-sm); color: var(--color-text-muted);">Os valores e a amostra mudam enquanto você arrasta.</p>
+          </div>
+
+          <div class="swatch" id="swatch">
+            <div class="swatch-info">
+              <div class="swatch-chip" id="hexChip">#3498DB</div>
+              <div class="swatch-chip" id="cssChip">rgb(52, 152, 219)</div>
+            </div>
+          </div>
+
+          <div class="readout-list">
+            <div class="readout-item"><span>RGB</span><strong id="rgbText">52, 152, 219</strong></div>
+            <div class="readout-item"><span>CMYK</span><strong id="cmykText">76%, 31%, 0%, 14%</strong></div>
+            <div class="readout-item"><span>HSL</span><strong id="hslText">204°, 70%, 53%</strong></div>
+            <div class="readout-item"><span>HSV</span><strong id="hsvText">204°, 76%, 86%</strong></div>
+          </div>
+
+          <p class="status" id="status">Cor atual: #3498DB</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      r: document.getElementById('r'), g: document.getElementById('g'), b: document.getElementById('b'),
+      c: document.getElementById('c'), m: document.getElementById('m'), y: document.getElementById('y'), k: document.getElementById('k'),
+      hslH: document.getElementById('hslH'), hslS: document.getElementById('hslS'), hslL: document.getElementById('hslL'),
+      hsvH: document.getElementById('hsvH'), hsvS: document.getElementById('hsvS'), hsvV: document.getElementById('hsvV'),
+      swatch: document.getElementById('swatch'), hexChip: document.getElementById('hexChip'), cssChip: document.getElementById('cssChip'),
+      rgbText: document.getElementById('rgbText'), cmykText: document.getElementById('cmykText'), hslText: document.getElementById('hslText'), hsvText: document.getElementById('hsvText'),
+      status: document.getElementById('status'), randomBtn: document.getElementById('randomBtn'), resetBtn: document.getElementById('resetBtn'), themeToggle: document.getElementById('themeToggle')
+    };
+
+    const valueBoxes = {
+      r: document.getElementById('rValue'), g: document.getElementById('gValue'), b: document.getElementById('bValue'),
+      c: document.getElementById('cValue'), m: document.getElementById('mValue'), y: document.getElementById('yValue'), k: document.getElementById('kValue'),
+      hslH: document.getElementById('hslHValue'), hslS: document.getElementById('hslSValue'), hslL: document.getElementById('hslLValue'),
+      hsvH: document.getElementById('hsvHValue'), hsvS: document.getElementById('hsvSValue'), hsvV: document.getElementById('hsvVValue')
+    };
+
+    const sliders = Array.from(document.querySelectorAll('input[type="range"]'));
+    const themeState = { current: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
+
+    function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+    function normalizeHue(h) { return ((h % 360) + 360) % 360; }
+    function rgbToHex(r, g, b) { return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase(); }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          default: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function hslToRgb(h, s, l) {
+      h = normalizeHue(h) / 360;
+      s = clamp(s, 0, 100) / 100;
+      l = clamp(l, 0, 100) / 100;
+      if (s === 0) {
+        const gray = Math.round(l * 255);
+        return { r: gray, g: gray, b: gray };
+      }
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      return {
+        r: Math.round(hue2rgb(p, q, h + 1/3) * 255),
+        g: Math.round(hue2rgb(p, q, h) * 255),
+        b: Math.round(hue2rgb(p, q, h - 1/3) * 255)
+      };
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+      if (d !== 0) {
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          default: h = (r - g) / d + 4; break;
+        }
+        h *= 60;
+      }
+      return { h: Math.round(h), s: Math.round(s * 100), v: Math.round(v * 100) };
+    }
+
+    function hsvToRgb(h, s, v) {
+      h = normalizeHue(h);
+      s = clamp(s, 0, 100) / 100;
+      v = clamp(v, 0, 100) / 100;
+      const c = v * s;
+      const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+      const m = v - c;
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (h < 60) [r1, g1, b1] = [c, x, 0];
+      else if (h < 120) [r1, g1, b1] = [x, c, 0];
+      else if (h < 180) [r1, g1, b1] = [0, c, x];
+      else if (h < 240) [r1, g1, b1] = [0, x, c];
+      else if (h < 300) [r1, g1, b1] = [x, 0, c];
+      else [r1, g1, b1] = [c, 0, x];
+      return {
+        r: Math.round((r1 + m) * 255),
+        g: Math.round((g1 + m) * 255),
+        b: Math.round((b1 + m) * 255)
+      };
+    }
+
+    function rgbToCmyk(r, g, b) {
+      if (r === 0 && g === 0 && b === 0) return { c: 0, m: 0, y: 0, k: 100 };
+      const rP = r / 255, gP = g / 255, bP = b / 255;
+      const k = 1 - Math.max(rP, gP, bP);
+      return {
+        c: Math.round(((1 - rP - k) / (1 - k)) * 100),
+        m: Math.round(((1 - gP - k) / (1 - k)) * 100),
+        y: Math.round(((1 - bP - k) / (1 - k)) * 100),
+        k: Math.round(k * 100)
+      };
+    }
+
+    function cmykToRgb(c, m, y, k) {
+      c = clamp(c, 0, 100) / 100;
+      m = clamp(m, 0, 100) / 100;
+      y = clamp(y, 0, 100) / 100;
+      k = clamp(k, 0, 100) / 100;
+      return {
+        r: Math.round(255 * (1 - c) * (1 - k)),
+        g: Math.round(255 * (1 - m) * (1 - k)),
+        b: Math.round(255 * (1 - y) * (1 - k))
+      };
+    }
+
+    function sliderPercent(el) {
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      const value = Number(el.value);
+      return ((value - min) * 100) / (max - min);
+    }
+
+    function hueColor(value) { return `hsl(${value}, 100%, 50%)`; }
+
+    function paintSliders() {
+      sliders.forEach(slider => {
+        const id = slider.id;
+        const percent = `${sliderPercent(slider)}%`;
+        slider.style.setProperty('--percent', percent);
+
+        let fill = 'var(--color-primary)';
+        if (id === 'r') fill = '#ef4444';
+        else if (id === 'g') fill = '#22c55e';
+        else if (id === 'b') fill = '#3b82f6';
+        else if (['c','m','y','k'].includes(id)) {
+          fill = { c: '#06b6d4', m: '#d946ef', y: '#eab308', k: '#52525b' }[id];
+        } else if (id === 'hslH' || id === 'hsvH') {
+          fill = hueColor(slider.value);
+        } else if (id.includes('S')) {
+          fill = '#f97316';
+        } else if (id === 'hslL') {
+          fill = '#a855f7';
+        } else if (id === 'hsvV') {
+          fill = '#14b8a6';
+        }
+        slider.style.setProperty('--track-fill', fill);
+      });
+    }
+
+    function syncValueBoxes() {
+      Object.entries(valueBoxes).forEach(([key, box]) => { box.textContent = els[key].value; });
+    }
+
+    function renderFromRgb(r, g, b) {
+      const rgb = { r: clamp(Math.round(r), 0, 255), g: clamp(Math.round(g), 0, 255), b: clamp(Math.round(b), 0, 255) };
+      const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+      const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+      const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+      const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+
+      els.r.value = rgb.r; els.g.value = rgb.g; els.b.value = rgb.b;
+      els.c.value = cmyk.c; els.m.value = cmyk.m; els.y.value = cmyk.y; els.k.value = cmyk.k;
+      els.hslH.value = hsl.h; els.hslS.value = hsl.s; els.hslL.value = hsl.l;
+      els.hsvH.value = hsv.h; els.hsvS.value = hsv.s; els.hsvV.value = hsv.v;
+
+      syncValueBoxes();
+      paintSliders();
+
+      els.swatch.style.background = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+      els.hexChip.textContent = hex;
+      els.cssChip.textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+      els.rgbText.textContent = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+      els.cmykText.textContent = `${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%`;
+      els.hslText.textContent = `${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
+      els.hsvText.textContent = `${hsv.h}°, ${hsv.s}%, ${hsv.v}%`;
+      els.status.textContent = `Cor atual: ${hex}`;
+    }
+
+    function fromRgbGroup() {
+      renderFromRgb(Number(els.r.value), Number(els.g.value), Number(els.b.value));
+    }
+    function fromCmykGroup() {
+      const rgb = cmykToRgb(Number(els.c.value), Number(els.m.value), Number(els.y.value), Number(els.k.value));
+      renderFromRgb(rgb.r, rgb.g, rgb.b);
+    }
+    function fromHslGroup() {
+      const rgb = hslToRgb(Number(els.hslH.value), Number(els.hslS.value), Number(els.hslL.value));
+      renderFromRgb(rgb.r, rgb.g, rgb.b);
+    }
+    function fromHsvGroup() {
+      const rgb = hsvToRgb(Number(els.hsvH.value), Number(els.hsvS.value), Number(els.hsvV.value));
+      renderFromRgb(rgb.r, rgb.g, rgb.b);
+    }
+
+    sliders.forEach(slider => {
+      slider.addEventListener('input', () => {
+        syncValueBoxes();
+        paintSliders();
+        const group = slider.dataset.group;
+        if (group === 'rgb') fromRgbGroup();
+        else if (group === 'cmyk') fromCmykGroup();
+        else if (group === 'hsl') fromHslGroup();
+        else if (group === 'hsv') fromHsvGroup();
+      });
+    });
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', themeState.current);
+      els.themeToggle.textContent = themeState.current === 'dark' ? '☀️ Tema claro' : '🌙 Tema escuro';
+      paintSliders();
+    }
+
+    els.themeToggle.addEventListener('click', () => {
+      themeState.current = themeState.current === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    });
+
+    els.randomBtn.addEventListener('click', () => {
+      renderFromRgb(
+        Math.floor(Math.random() * 256),
+        Math.floor(Math.random() * 256),
+        Math.floor(Math.random() * 256)
+      );
+    });
+
+    els.resetBtn.addEventListener('click', () => renderFromRgb(52, 152, 219));
+
+    applyTheme();
+    renderFromRgb(52, 152, 219);
+  </script>
+</body>
+</html>
